@@ -184,3 +184,98 @@ export const updateReportStatus = async (req: Request, res: Response): Promise<v
         res.status(500).json({ message: "Internal server error" });
     }
 }
+
+// Toggle Like on a Report
+export const toggleLike = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { id } = req.params;
+        const user = (req as any).user;
+
+        if (!user) {
+            res.status(401).json({ message: "Unauthorized" });
+            return;
+        }
+
+        const report = await reportModel.findById(id);
+
+        if (!report) {
+            res.status(404).json({ message: "Report not found" });
+            return;
+        }
+
+        const userId = user._id;
+        const alreadyLiked = report.likes.some(
+            (likeId: any) => likeId.toString() === userId.toString()
+        );
+
+        if (alreadyLiked) {
+            // Remove like using atomic $pull
+            await reportModel.findByIdAndUpdate(id, {
+                $pull: { likes: userId }
+            });
+        } else {
+            // Add like using atomic $addToSet
+            await reportModel.findByIdAndUpdate(id, {
+                $addToSet: { likes: userId }
+            });
+        }
+
+        res.json({
+            message: alreadyLiked ? "Report unliked" : "Report liked",
+            likes: alreadyLiked ? report.likes.length - 1 : report.likes.length + 1,
+            isLiked: !alreadyLiked
+        });
+    } catch (error) {
+        console.error("Error toggling like:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+
+// Add Comment to a Report
+export const addComment = async (req: Request, res: Response): Promise<void> => {
+    try {
+        const { id } = req.params;
+        const { text } = req.body;
+        const user = (req as any).user;
+
+        if (!user) {
+            res.status(401).json({ message: "Unauthorized" });
+            return;
+        }
+
+        if (!text || text.trim() === '') {
+            res.status(400).json({ message: "Comment text is required" });
+            return;
+        }
+
+        const username = user.username || "Anonymous";
+
+        const newComment = {
+            user: user._id,
+            username: username,
+            text: text,
+            createdAt: new Date()
+        };
+
+        // Use atomic $push to avoid full document validation issues
+        const updatedReport = await reportModel.findByIdAndUpdate(
+            id,
+            { $push: { comments: newComment } },
+            { new: true }
+        );
+
+        if (!updatedReport) {
+            res.status(404).json({ message: "Report not found" });
+            return;
+        }
+
+        res.status(201).json({
+            message: "Comment added successfully",
+            comment: newComment
+        });
+    } catch (error) {
+        console.error("Error adding comment:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+}
+

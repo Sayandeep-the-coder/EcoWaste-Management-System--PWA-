@@ -111,6 +111,10 @@ Frontend/
 │   │   └── page.tsx
 │   ├── dashboard/
 │   │   └── page.tsx       # Green Champions Dashboard
+│   ├── feed/
+│   │   └── page.tsx       # Social reports feed
+│   ├── rewards/
+│   │   └── page.tsx       # Gamification Leaderboards
 │   ├── report/
 │   │   └── page.tsx       # Community reporting system
 │   ├── facilities/
@@ -171,6 +175,14 @@ Frontend/
 - **Tabs**: Submit Report, Community Reports, My Reports
 - **Form Fields**: Username, category, title, location, description, photos
 
+#### 4. **Community Feed** (`app/feed/page.tsx`)
+- **Purpose**: Facebook/Instagram-style social engagement feed
+- **Features**:
+  - Infinite scroll list of community reports
+  - Gamified "Eco Likes" for reports
+  - Real-time commenting system
+  - System-wide Dark Mode support
+
 ---
 
 ## 🔑 Key Features
@@ -192,9 +204,14 @@ Frontend/
 
 ### 3. **Gamification System**
 - Points awarded for waste reporting
-- User point tracking
+- Interactive User and Global Leaderboards
 - Green Champions recognition
-- Community leaderboards (implied)
+- Point tracking from user dashboard
+
+### 7. **Progressive Web App (PWA)**
+- Fully installable on mobile and desktop
+- Robust manifest with native app-like experience
+- High accessibility and performance standards
 
 ### 4. **Community Reporting**
 - Photo-based reporting with geo-tagging
@@ -245,7 +262,11 @@ Frontend/
   location: String,
   title: String,
   description: String,
-  status: String (default: "pending"),
+  status: String (enum: pending, investigating, resolved, verified),
+  priority: String (enum: low, medium, high),
+  votes: Number,
+  likes: [ObjectId (ref: "users")],
+  comments: [{ user, username, text, createdAt }],
   timestamps: true
 }
 ```
@@ -300,8 +321,25 @@ Frontend/
   - Response: Array of all reports (sorted by createdAt DESC)
   - Status: 200 OK
 
+- **PATCH /report/:id/status** (Protected)
+  - Update report status
+
+- **POST /report/:id/like** (Protected)
+  - Toggle "Eco Like" on a report
+
+- **POST /report/:id/comment** (Protected)
+  - Add a comment to a report
+
+### Rewards Routes (`/rewards`)
+- **GET /rewards/leaderboard** (Protected)
+  - Fetch top ranking users by points
+- **GET /rewards/user** (Protected)
+  - Fetch personal user dashboard details
+
 ### Facilities Routes (`/facilities`)
-- Routes defined but implementation not visible in provided files
+- **GET /facilities** - Retrieve all facilities with optional rating filter
+- **GET /facilities/search?query=** - Search recyclers by address or name
+- **POST /facilities** (Admin only) - Add new facility logic
 
 ---
 
@@ -319,6 +357,7 @@ API Key: process.env.GOOGLE_API_KEY
 > Analyze the provided waste image and classify the waste into one of the following categories: plastic, biodegradable, or other. Respond only with the waste type label. If the image is unclear or the waste type cannot be determined, respond with 'unknown' and add emoji at the end according to the waste type:
 > - Plastic: ♻️
 > - Biodegradable: 🌿
+> - Other: 🗑️
 
 **Input**: Base64-encoded JPEG image
 **Output**: Text classification with emoji
@@ -462,10 +501,8 @@ API Key: process.env.GOOGLE_API_KEY
    - Missing pagination for report lists
 
 4. **Frontend**:
-   - No loading states for async operations
-   - No error boundaries
-   - No offline support
-   - No service worker/PWA features
+   - Needs consistent loading states for async operations
+   - Lacks global error boundaries
 
 ### Code Quality
 1. **Backend**:

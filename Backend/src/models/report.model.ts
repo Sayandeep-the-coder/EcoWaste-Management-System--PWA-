@@ -6,13 +6,20 @@ export interface IReport extends Document {
     title: string;
     description: string;
     location: string;
-    category: 'illegal_dumping' | 'overflowing_bins' | 'missed_collection' | 'other';
+    category: 'illegal_dumping' | 'overflowing_bins' | 'missed_collection' | 'non-segregation' | 'other';
     image: string;
     content: string; // AI classification result
     points: number;
     status: 'pending' | 'investigating' | 'resolved' | 'verified';
     priority: 'low' | 'medium' | 'high';
     votes: number;
+    likes: mongoose.Types.ObjectId[];
+    comments: {
+        user: mongoose.Types.ObjectId;
+        username: string;
+        text: string;
+        createdAt: Date;
+    }[];
     createdAt: Date;
     updatedAt: Date;
 }
@@ -47,7 +54,7 @@ const ReportSchema: Schema = new Schema({
     },
     category: {
         type: String,
-        enum: ['illegal_dumping', 'overflowing_bins', 'missed_collection', 'other'],
+        enum: ['illegal_dumping', 'overflowing_bins', 'missed_collection', 'non-segregation', 'other'],
         default: 'other'
     },
     image: {
@@ -77,7 +84,30 @@ const ReportSchema: Schema = new Schema({
     votes: {
         type: Number,
         default: 0
-    }
+    },
+    likes: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "users"
+    }],
+    comments: [{
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "users",
+            required: true
+        },
+        username: {
+            type: String,
+            required: true
+        },
+        text: {
+            type: String,
+            required: true
+        },
+        createdAt: {
+            type: Date,
+            default: Date.now
+        }
+    }]
 }, { timestamps: true });
 
 // Compound index for sorting by status and date

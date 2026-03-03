@@ -14,23 +14,16 @@ declare global {
 
 const authMiddleware = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-        console.log("Auth Middleware Hit - Path:", req.path);
-        console.log("Cookies:", req.cookies);
-        console.log("Auth Header:", req.headers.authorization);
-
         const token = req.cookies?.token || req.headers.authorization?.split(" ")[1];
 
         if (!token) {
-            console.log("No token found");
             res.status(401).json({
                 message: "Unauthorized user"
             });
             return;
         }
 
-        console.log("Decoding token...");
         const decoded: any = jwt.verify(token, process.env.JWT_SECRET as string);
-        console.log("Decoded Token:", decoded);
 
         const user = await userModel.findById(decoded.id);
 
@@ -43,7 +36,6 @@ const authMiddleware = async (req: Request, res: Response, next: NextFunction): 
         }
 
         req.user = user;
-        console.log("Auth successful for user:", user.email);
 
         next();
 

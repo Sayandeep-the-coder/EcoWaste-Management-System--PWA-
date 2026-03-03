@@ -1,6 +1,6 @@
 import express from "express";
 import authMiddleware from "../middleware/auth.middleware";
-import { createTypeController, getAllReports, updateReportStatus } from "../controller/WasteType.Controller";
+import { createTypeController, getAllReports, updateReportStatus, toggleLike, addComment } from "../controller/WasteType.Controller";
 import multer from "multer";
 
 const upload = multer({ storage: multer.memoryStorage() });
@@ -21,6 +21,16 @@ router.get('/list',
 router.patch('/:id/status',
     authMiddleware,
     updateReportStatus
+);
+
+router.post('/:id/like',
+    authMiddleware,
+    toggleLike
+);
+
+router.post('/:id/comment',
+    authMiddleware,
+    addComment
 );
 
 export default router;

@@ -57,6 +57,12 @@ export default function HomePage() {
                 Training
               </Link>
               <Link
+                href="/feed"
+                className="text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap"
+              >
+                Community Feed
+              </Link>
+              <Link
                 href="/dashboard"
                 className="text-sm text-foreground hover:text-primary transition-colors whitespace-nowrap"
               >
@@ -117,6 +123,13 @@ export default function HomePage() {
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   Training
+                </Link>
+                <Link
+                  href="/feed"
+                  className="text-foreground hover:text-primary transition-colors py-2 text-sm"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                >
+                  Community Feed
                 </Link>
                 <Link
                   href="/dashboard"

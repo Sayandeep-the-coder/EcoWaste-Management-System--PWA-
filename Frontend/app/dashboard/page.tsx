@@ -71,6 +71,11 @@ export default function GreenChampionsDashboard() {
               <span className="font-semibold">Green Champions Dashboard</span>
             </Link>
             <div className="flex items-center gap-4">
+              <Link href="/feed">
+                <Button variant="ghost" className="text-sm font-medium">
+                  <span className="mr-2 text-lg">🌱</span> Community Feed
+                </Button>
+              </Link>
               <Badge className="bg-green-100 text-green-800">Area Champion</Badge>
               <Button variant="outline" size="sm">
                 <Bell className="h-4 w-4 mr-2" />

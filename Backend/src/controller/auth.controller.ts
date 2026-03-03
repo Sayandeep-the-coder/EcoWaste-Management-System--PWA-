@@ -43,6 +43,7 @@ export async function registerController(req: Request, res: Response): Promise<v
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Allow localhost to send cookies
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         });
 
@@ -57,7 +58,6 @@ export async function registerController(req: Request, res: Response): Promise<v
             }
         });
     } catch (error) {
-        console.error("Registration error:", error);
         res.status(500).json({ message: "Internal server error" });
     }
 }
@@ -87,6 +87,7 @@ export async function loginController(req: Request, res: Response): Promise<void
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
+            sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax', // Allow localhost to send cookies
             maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
         });
 
@@ -101,7 +102,7 @@ export async function loginController(req: Request, res: Response): Promise<void
             }
         });
     } catch (error) {
-        console.error("Login error:", error);
+        
         res.status(500).json({ message: "Internal server error" });
     }
 }
